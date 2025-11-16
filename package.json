@@ -1,0 +1,55 @@
+{
+  "name": "karolay-challenge",
+  "version": "0.1.0",
+  "main": "src/index.ts",
+  "description": "Karolay Challenge",
+  "scripts": {
+    "lint": "biome check --write src/",
+    "release": "standard-version",
+    "test:ci": "vitest run",
+    "test:local": "vitest run --reporter=verbose",
+    "test:watch": "vitest",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "start": "bash scripts/start.sh",
+    "setup": "bash scripts/setup-localstack.sh",
+    "deploy": "npm run build && bash scripts/deploy-lambda.sh",
+    "test": "ts-node src/client/test-client.ts",
+    "test:connections": "bash scripts/view-connections.sh",
+    "clean": "bash scripts/cleanup.sh",
+    "logs": "docker compose logs -f localstack",
+    "dev": "npm run build:watch",
+    "check:resources": "bash scripts/check-resources.sh"
+  },
+  "author": "AnthonyLzq <sluzquinosa@uni.pe>",
+  "license": "MIT",
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.5",
+    "@types/node": "^24.10.1",
+    "dotenv": "^17.2.3",
+    "nodemon": "^3.1.11",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.9"
+  },
+  "nodemonConfig": {
+    "watch": [
+      ".env",
+      "src"
+    ],
+    "ext": "ts",
+    "ignore": [
+      "src/**/*.test.ts"
+    ],
+    "exec": "npx ts-node -r dotenv/config ./src/index"
+  },
+  "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.932.0",
+    "@aws-sdk/client-dynamodb": "^3.932.0",
+    "@aws-sdk/util-dynamodb": "^3.932.0",
+    "@types/ws": "^8.18.1",
+    "aws-sdk": "^2.1692.0",
+    "ws": "^8.18.3"
+  }
+}

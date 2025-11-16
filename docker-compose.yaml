@@ -1,0 +1,44 @@
+name: alertautec
+
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: localstack-alertautec
+    ports:
+      - "${LOCALSTACK_PORT:-4566}:4566"
+      - "4510-4559:4510-4559"
+    env_file: .env
+    environment:
+      # Servicios necesarios para el proyecto
+      - SERVICES=dynamodb,lambda,apigatewayv2,iam,logs,s3,sqs
+      # Configuración de debug y ejecución
+      - DEBUG=${LOCALSTACK_DEBUG:-1}
+      - LAMBDA_EXECUTOR=local
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - DEFAULT_REGION=${AWS_REGION:-us-east-1}
+      # Configuración adicional
+      - PERSISTENCE=${LOCALSTACK_PERSISTENCE:-1}
+      - LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT=60
+    volumes:
+      # Script de inicialización automática
+      - "./scripts/infra-bootstrap.sh:/etc/localstack/init/ready.d/init-aws.sh:ro"
+      # Persistencia de datos
+      - "./.localstack:/var/lib/localstack"
+      # Docker socket para Lambda
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "awslocal dynamodb list-tables >/dev/null 2>&1 && [ -f /var/lib/localstack/.bootstrap-complete ]",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
+    networks:
+      - alertautec-network
+
+networks:
+  alertautec-network:
+    driver: bridge
